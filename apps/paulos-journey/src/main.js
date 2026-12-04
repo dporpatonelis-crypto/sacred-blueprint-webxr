@@ -87,7 +87,9 @@ function cancelPresentation(){finishPuzzle(false);manuscript?.cancel(false);reve
 function phaseChoices(c){return !session.city(c.id).biography?c.biography.choices:manuscriptProfile(c).entries.map((e,i)=>({id:e.stationId,word:(i+1)+' · Χωρίο '+(i+1),text:e.text}));}
 function createWater(parent,c){
   const meaning=session.city(c.id).biography,qid=c.id+(meaning?'-meaning':'-bio'),position=meaning?[0,-1]:[0,3.1];
-  const adapter={choices:phaseChoices(c),current:{id:qid},visibleStation:{id:qid,prompt:meaning?'Ποιο χωρίο συνδέεται με το νόημα;':c.biography.question},get busy(){return revealing;},sceneComplete:session.done(c.id),reviewId:null,solved:()=>false};
+  const meaningChoices=manuscriptProfile(c).entries.map((entry,index)=>({id:entry.stationId,word:(index+1)+' · Χωρίο '+(index+1)}));
+  const allChoices=[...new Map([...c.biography.choices,...meaningChoices].map(choice=>[choice.id,choice])).values()];
+  const adapter={allChoices,choices:phaseChoices(c),current:{id:qid},visibleStation:{id:qid,prompt:meaning?'Ποιο χωρίο συνδέεται με το νόημα;':c.biography.question},get busy(){return revealing;},sceneComplete:session.done(c.id),reviewId:null,solved:()=>false};
   return {adapter,water:new WaterQuiz(parent,{kind:'focus',stations:[{id:qid,position}]},adapter,camera,answerWater,[{quizPosition:position}])};
 }
 function disposeWater(quiz){if(!quiz)return;quiz.dispose();for(const root of [quiz.root,quiz.streamRoot]){disposeScene(root);root.removeFromParent();}}
