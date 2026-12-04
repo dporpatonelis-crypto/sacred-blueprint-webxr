@@ -12,7 +12,11 @@ export class WaterQuiz {
     this.vessels = new Map(); this.pickables = []; this.lastQuestion = null; this.wrongUntil = new Map();
     const stone = new THREE.MeshStandardMaterial({ color: 0xa57743, roughness: .8 });
     const gold = new THREE.MeshStandardMaterial({ color: 0xe8c57c, roughness: .45, metalness: .3 });
-    session.allChoices.forEach(choice => {
+    const allChoices = session.allChoices ?? session.choices;
+    if (!Array.isArray(allChoices)) {
+      throw new TypeError('WaterQuiz requires session.allChoices or session.choices to be an array.');
+    }
+    allChoices.forEach(choice => {
       const group = new THREE.Group(); this.root.add(group);
       const mesh = (geometry, material, y) => { const m = new THREE.Mesh(geometry, material); m.position.y = y; group.add(m); return m; };
       mesh(new THREE.CylinderGeometry(.2,.26,.4,16),stone,-.2);
